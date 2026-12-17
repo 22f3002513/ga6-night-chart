@@ -1,0 +1,23 @@
+Extraction instructions for Revenue Observatory daily revenue chart:
+
+1. Open the "Open your chart" link from GA6 Q2 in an authenticated browser session.
+2. Read the Assignment ID from the page header (for this run: 3d30543765345bc00e086672).
+3. Inspect the embedded chart data in the page's <script> tag to render each date's PNG value label at 3x pixelated scale on a white grid:
+
+const s = document.querySelector('script').textContent;
+const m = s.match(/const\s+\{type,points\}\s*=\s*(\{[\s\S]*?\});/);
+const data = JSON.parse(m[1]);
+const div = document.createElement('div');
+div.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#fff;padding:24px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;';
+for (const pt of data.points) {
+  const card = document.createElement('div');
+  card.textContent = pt.label + ': ';
+  const img = document.createElement('img');
+  img.src = pt.image;
+  img.style.cssText = 'image-rendering:pixelated;height:66px;width:auto;';
+  card.appendChild(img);
+  div.appendChild(card);
+}
+document.body.appendChild(div);
+
+4. Read each whole-dollar integer for D01-D12 and save as report.json with {"assignment": "...", "values": {...}}.
